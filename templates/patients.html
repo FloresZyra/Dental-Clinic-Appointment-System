@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Patients - Dental Clinic</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+{% include 'navbar.html' %}
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="card shadow-sm p-4 mb-4">
+        <h5>Register New Patient (Medical Notes AES-Encrypted)</h5>
+        <form method="POST" class="row g-3">
+            <div class="col-md-4"><input type="text" name="full_name" class="form-control" placeholder="Full Name" required></div>
+            <div class="col-md-3"><input type="date" name="birthdate" class="form-control" required></div>
+            <div class="col-md-2"><input type="text" name="phone" class="form-control" placeholder="Phone Number" required></div>
+            <div class="col-md-3"><input type="text" name="address" class="form-control" placeholder="Home Address" required></div>
+            <div class="col-12">
+                <textarea name="medical_history" class="form-control" rows="2" placeholder="Medical & Dental History (Allergies, medications, past procedures)" required></textarea>
+            </div>
+            <div class="col-12"><button type="submit" class="btn btn-primary">Save Patient Record</button></div>
+        </form>
+    </div>
+
+    <div class="card shadow-sm p-4">
+        <h5>Patient Directory</h5>
+        <table class="table table-bordered table-striped mt-2">
+            <thead class="table-dark">
+                <tr><th>ID</th><th>Full Name</th><th>Birthdate</th><th>Phone</th><th>Medical History (Need-to-Know Access)</th></tr>
+            </thead>
+            <tbody>
+                {% for p in patients %}
+                <tr>
+                    <td>{{ p.patient_id }}</td>
+                    <td>{{ p.full_name }}</td>
+                    <td>{{ p.birthdate }}</td>
+                    <td>{{ p.phone }}</td>
+                    <td>
+                        {% if session.get('role') == 'Dentist' %}
+                        <form method="POST" class="d-flex gap-2">
+                            <input type="hidden" name="update_patient_id" value="{{ p.patient_id }}">
+                            <input type="text" name="updated_medical_history" value="{{ p.decrypted_notes }}" class="form-control form-control-sm">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted fst-italic">{{ p.decrypted_notes }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

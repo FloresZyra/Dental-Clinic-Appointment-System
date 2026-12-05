@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Backup & Restore - Dental Clinic</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+{% include 'navbar.html' %}
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h5>Export Database Backup (.sql)</h5>
+                <p class="text-muted">Creates a full PostgreSQL dump of patients, appointments, users, and audit logs.</p>
+                <form method="POST">
+                    <input type="hidden" name="action" value="create_backup">
+                    <button type="submit" class="btn btn-primary">Download .sql Backup Now</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm p-4">
+                <h5>Restore Database from Backup</h5>
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="action" value="restore_backup">
+                    <input type="file" name="sql_file" accept=".sql" class="form-control mb-3" required>
+                    <button type="submit" class="btn btn-warning">Restore .sql File</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

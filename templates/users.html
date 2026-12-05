@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Management - Dental Clinic</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+{% include 'navbar.html' %}
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div class="card shadow-sm border-0 rounded-3 p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-person-plus me-2 text-primary"></i>Create Staff / Dentist / Admin Account</h5>
+        <form method="POST" class="row g-3">
+            <input type="hidden" name="action" value="create">
+            <div class="col-md-3">
+                <input type="text" name="username" class="form-control" placeholder="Username (e.g., dr_reyes)" required>
+            </div>
+            <div class="col-md-4">
+                <input type="password" name="password" class="form-control" placeholder="Strong Password (e.g., Dentist@123)" required>
+            </div>
+            <div class="col-md-3">
+                <select name="role" class="form-select">
+                    <option value="Staff">Staff (Front Desk / Assistant)</option>
+                    <option value="Dentist">Dentist</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Create User</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-3 p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-people me-2 text-primary"></i>System Users & Access Status</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th><th>Username</th><th>Role</th><th>Status</th><th>Failed Logins</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr class="{{ 'table-secondary text-muted' if not u.is_active else '' }}">
+                        <td>{{ u.user_id }}</td>
+                        <td class="fw-semibold">{{ u.username }}</td>
+                        <td><span class="badge bg-info text-dark">{{ u.role }}</span></td>
+                        <td>
+                            {% if u.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-danger">Restricted / Resigned</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ u.failed_attempts }}</td>
+                        <td>
+                            {% if u.user_id != session.get('user_id') %}
+                            <form method="POST" class="d-inline">
+                                <input type="hidden" name="action" value="toggle_status">
+                                <input type="hidden" name="user_id" value="{{ u.user_id }}">
+                                {% if u.is_active %}
+                                <button type="submit" class="btn btn-sm btn-warning">
+                                    <i class="bi bi-slash-circle"></i> Restrict
+                                </button>
+                                {% else %}
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="bi bi-check-circle"></i> Reactivate
+                                </button>
+                                {% endif %}
+                            </form>
+                            {% else %}
+                            <span class="text-muted small">Current Session</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
